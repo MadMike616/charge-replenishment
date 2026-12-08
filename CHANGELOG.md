@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 - 2026-12-08
+
+- Update to Plugin ABI 5 while preserving automatic charge replenishment and installation-state handling.
+
 ## 1.0.0 — 2026-11-27
 
 - Adds `rep-charges`, an item property whose value controls skill-charge replenishment using the self-repair rate convention.

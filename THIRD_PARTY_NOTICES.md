@@ -1,6 +1,6 @@
 # Third-party notices
 
-The binary is built using the official D2RLoader PluginSDK 0.4.0 headers (Plugin ABI 4). Its MIT notice is reproduced below. The SDK itself is not vendored in this repository.
+The binary is built using the official D2RLoader PluginSDK 0.4.0 headers (Plugin ABI 5). Its MIT notice is reproduced below. The SDK itself is not vendored in this repository.
 
 MIT License
 

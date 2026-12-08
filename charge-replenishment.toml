@@ -11,3 +11,6 @@ match = ["charge-replenishment.enabled", "charge-replenishment.stat_id", "charge
 [installation]
 complete = false
 schema_version = 1
+
+[iht]
+exclude = false

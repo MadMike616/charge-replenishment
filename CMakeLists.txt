@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.29)
-project(ChargeReplenishment VERSION 1.0.0 LANGUAGES CXX RC)
+project(ChargeReplenishment VERSION 1.0.2 LANGUAGES CXX RC)
 find_package(D2RLPlugin 0.4.0 EXACT CONFIG REQUIRED)
 add_library(charge-replenishment SHARED src/plugin.cpp src/native.cpp src/setup.cpp src/plugin.rc)
 set_source_files_properties(src/plugin.rc PROPERTIES COMPILE_DEFINITIONS

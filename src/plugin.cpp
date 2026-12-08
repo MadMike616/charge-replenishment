@@ -19,7 +19,7 @@ constexpr D2RL::PluginInfo Info{
     .abiVersion = D2RL_PLUGIN_ABI_VERSION,
     .id = "charge-replenishment",
     .name = "Charge Replenishment",
-    .version = "1.0.0",
+    .version = "1.0.2",
     .author = "MadMike",
     .description = "Replenishes an item's skill charges at the rate set by its rep-charges property.",
     .flags = D2RL::PluginFlags::ModScopedOnly | D2RL::PluginFlags::Shared | D2RL::PluginFlags::NativeHooks,
@@ -191,13 +191,21 @@ auto Details(D2RL::ItemHandle handle, std::vector<D2RL::Items::ItemStatValue>& s
 void StopAfterError() noexcept {
     if (Ready.exchange(false)) Context->LogError("Charge Replenishment: a native update or charge verification failed; further replenishment is disabled until the next data load.");
 }
-auto __cdecl Visit(const D2RL::PluginContext*, const D2RL::Items::ItemInfo* item, void*) noexcept -> D2RL::Inventory::IterationAction {
+struct ScanBuffers {
+    std::vector<D2RL::Items::ItemStatValue> stats;
+    std::vector<D2RL::Items::ItemStatValue> actual;
+};
+auto __cdecl Visit(const D2RL::PluginContext*, const D2RL::Items::ItemInfo* item, void* data) noexcept -> D2RL::Inventory::IterationAction {
     if (!Ready.load()) return D2RL::Inventory::IterationAction::Stop;
     if (!item || item->structSize < D2RL::Items::ItemInfoRequiredSize
         || (item->container != D2RL::Items::ItemContainer::Equipment
         && !(IncludeInventory && item->container == D2RL::Items::ItemContainer::Inventory))) return D2RL::Inventory::IterationAction::Continue;
     try {
-        std::vector<D2RL::Items::ItemStatValue> stats;
+        // Enumeration is synchronous. Capacity is shared within this scan,
+        // while contents are always read afresh for each item.
+        auto& buffers = *static_cast<ScanBuffers*>(data);
+        auto& stats = buffers.stats;
+        stats.clear();
         if (!Details(item->handle, stats)) return D2RL::Inventory::IterationAction::Continue;
         std::int64_t rate{};
         for (const auto& stat : stats) if (stat.statId == static_cast<std::uint32_t>(StatId) && stat.layer == 0) rate += stat.value;
@@ -212,7 +220,8 @@ auto __cdecl Visit(const D2RL::PluginContext*, const D2RL::Items::ItemInfo* item
         }
         if (work.failed) { StopAfterError(); return D2RL::Inventory::IterationAction::Stop; }
         if (!work.changed.empty()) {
-            std::vector<D2RL::Items::ItemStatValue> actual;
+            auto& actual = buffers.actual;
+            actual.clear();
             if (!Details(item->handle, actual)) { StopAfterError(); return D2RL::Inventory::IterationAction::Stop; }
             for (const auto& [layer, value] : work.changed) {
                 unsigned matches{};
@@ -233,7 +242,8 @@ void __cdecl GamePulse(const D2RL::PluginContext*, void*) noexcept {
         const D2RL::Inventory::ItemFilter filter{.structSize = D2RL::Inventory::ItemFilterSize,
             .containerMask = D2RL::Items::ContainerBit(D2RL::Items::ItemContainer::Equipment)
                 | (IncludeInventory ? D2RL::Items::ContainerBit(D2RL::Items::ItemContainer::Inventory) : 0)};
-        if (Inventory->forEachInventoryItem(Context, Player.load(), &filter, Visit, nullptr) == D2RL::Inventory::Result::Success) {
+        ScanBuffers buffers;
+        if (Inventory->forEachInventoryItem(Context, Player.load(), &filter, Visit, &buffers) == D2RL::Inventory::Result::Success) {
             std::erase_if(Timers, [](const auto& pair) { return pair.second.seen != Scan; });
         } else Timers.clear();
     }
@@ -276,7 +286,7 @@ void __cdecl Gameplay(const D2RL::PluginContext*, const D2RL::Lifecycle::Gamepla
 }
 auto __cdecl Status(D2R::Game::Client*, const D2RL::ConsoleCommandContext*, void*) noexcept -> D2RL::ConsoleCommandResult {
     char text[256]{};
-    std::snprintf(text, sizeof(text), "Charge Replenishment 1.0.0: stat=%d, ready=%s, eligible items=%llu, charges restored=%llu. Interval: 100 / property value seconds.",
+    std::snprintf(text, sizeof(text), "Charge Replenishment 1.0.2: stat=%d, ready=%s, eligible items=%llu, charges restored=%llu. Interval: 100 / property value seconds.",
         StatId, Ready.load() ? "yes" : "no", static_cast<unsigned long long>(Eligible.load()), static_cast<unsigned long long>(Restored.load()));
     Context->WriteConsoleMessage(text);
     return D2RL::ConsoleCommandResult::Handled;
@@ -311,8 +321,8 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
     }
     if (!context->RegisterConsoleCommand("charge-replenishment", Status, "Show charge replenishment status.")) return false;
     context->LogInfo(HasItemDetails()
-        ? "Charge Replenishment 1.0.0 loaded using SDK item details; waiting for validated tables."
-        : "Charge Replenishment 1.0.0 loaded using compatible native item inspection; waiting for validated tables.");
+        ? "Charge Replenishment 1.0.2 loaded using SDK item details; waiting for validated tables."
+        : "Charge Replenishment 1.0.2 loaded using compatible native item inspection; waiting for validated tables.");
     return true;
 }
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {

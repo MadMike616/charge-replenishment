@@ -1,12 +1,15 @@
 param(
     [Parameter(Mandatory=$true)][string]$BuildDirectory,
     [Parameter(Mandatory=$true)][string]$SdkDirectory,
-    [Parameter(Mandatory=$true)][string]$VsDevCmd
+    [Parameter(Mandatory=$true)][string]$VsDevCmd,
+    [string]$TestFixtureDirectory
 )
 $ErrorActionPreference = 'Stop'
 $sourceRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $buildRoot = [IO.Path]::GetFullPath($BuildDirectory)
 $sdkRoot = [IO.Path]::GetFullPath($SdkDirectory)
+if (!$TestFixtureDirectory) { $TestFixtureDirectory = Join-Path $buildRoot 'setup-fixtures' }
+$fixtureRoot = [IO.Path]::GetFullPath($TestFixtureDirectory)
 if ($buildRoot.StartsWith($sourceRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or $buildRoot -eq $sourceRoot) {
     throw 'Build output must be outside the plugin source tree.'
 }
@@ -45,7 +48,7 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "$buildRoot\native_stats_tests.exe"
 if errorlevel 1 exit /b 1
-"$buildRoot\setup_tests.exe" "$buildRoot\setup-fixtures"
+"$buildRoot\setup_tests.exe" "$fixtureRoot"
 if errorlevel 1 exit /b 1
 "@
 $batchPath = Join-Path $buildRoot 'build-release.cmd'
@@ -54,6 +57,6 @@ $batchPath = Join-Path $buildRoot 'build-release.cmd'
 if ($LASTEXITCODE -ne 0) { throw "Release build or tests failed (exit $LASTEXITCODE)." }
 $dll = Join-Path $buildRoot 'd2rl-charge-replenishment.dll'
 $version = (Get-Item -LiteralPath $dll).VersionInfo
-if ($version.FileVersion -ne '1.0.0' -or $version.ProductVersion -ne '1.0.0' -or $version.CompanyName -ne 'MadMike') { throw 'Release metadata mismatch.' }
+if ($version.FileVersion -ne '1.0.2' -or $version.ProductVersion -ne '1.0.2' -or $version.CompanyName -ne 'MadMike') { throw 'Release metadata mismatch.' }
 Get-Item -LiteralPath $dll | Select-Object FullName,@{n='FileVersion';e={$_.VersionInfo.FileVersion}},@{n='ProductVersion';e={$_.VersionInfo.ProductVersion}},@{n='Author';e={$_.VersionInfo.CompanyName}}
 Get-FileHash -LiteralPath $dll -Algorithm SHA256
