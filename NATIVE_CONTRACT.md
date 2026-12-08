@@ -1,6 +1,6 @@
 # Native charge update contract
 
-The SDK is the API/ABI authority. Ordinary discovery and all scheduling use SDK 0.4.0 / ABI 5 services. `ItemService::editNativeItem` is the documented raw-pointer escape hatch and requires `PluginFlags::NativeHooks` even though this plugin installs no hooks. Its pointer is used only in that synchronous authoritative game-thread callback.
+The SDK is the API/ABI authority. Ordinary discovery and all scheduling use SDK 0.5.0 / ABI 5 services. `ItemService::editNativeItem` is the documented raw-pointer escape hatch and requires `PluginFlags::NativeHooks` even though this plugin installs no hooks. Its pointer is used only in that synchronous authoritative game-thread callback.
 
 The following are **helper calls, not hook sites**. They were traced in a loader-hosted 3.4.95032 `.text` capture; source-level audit does not substitute for live validation.
 

@@ -1,6 +1,6 @@
 # Charge Replenishment
 
-Current release: **1.0.2**. Windows x64; **D2RLoader 1.4.1-beta / Plugin ABI 5**. Built with PluginSDK 0.4.0, pinned to `0c9b99a032c88d6326f791b0b097eec80f943c4e`. Existing native byte/layout validation remains enabled.
+Current release: **1.0.2**. Windows x64; **D2RLoader 1.4.1-beta / Plugin ABI 5**. Built with PluginSDK 0.5.0, pinned to `8d6bf3633554800f0f870d9ae84fc1935ce223a3`. Existing native byte/layout validation remains enabled.
 
 A standalone D2RLoader plugin by **MadMike**. Adds `rep-charges`, an item property that automatically restores the item's skill charges. Version **1.0.2**, MIT license.
 
@@ -35,7 +35,7 @@ Timing follows game frames, so pausing the game pauses replenishment. Full pools
 
 ## Requirements and compatibility
 
-- Windows x64 and D2RLoader providing **SDK 0.4.0 / Plugin ABI 5** lifecycle, inventory, native item access, thread, and data-table services. The newer item-detail function is optional.
+- Windows x64 and D2RLoader providing **SDK 0.5.0 / Plugin ABI 5** lifecycle, inventory, native item access, thread, and data-table services. The newer item-detail function is optional.
 - A loose-file mod with `itemstatcost.txt`, `properties.txt`, and `item-modifiers.json`. Extract missing base files with **Ladiks Casc Viewer**.
 
 Supported scope is the local player's items in single-player and the hosting player's items in a locally hosted game. Remote players, dedicated servers, and official online play are not supported. Single-player replenishment, recovery from zero charges, casting a restored charge, save/rejoin persistence, and stash/Cube suspension and resumption were confirmed on **2026-11-26**. First-run DLL setup, a second launch with setup skipped, and continued replenishment were confirmed on **2026-11-27**. Multiple charged skills and locally hosted multiplayer have automated or source-level coverage but have not been confirmed in game.
@@ -104,13 +104,13 @@ Run `charge-replenishment` in the D2RLoader console to see readiness, the latest
 
 ## Build and tests
 
-Use the official [PluginSDK 0.4.0](https://github.com/D2RLoader/PluginSDK), an x64 MSVC toolchain with Windows SDK, and C++20. Keep generated output outside the source tree:
+Use the official [PluginSDK 0.5.0](https://github.com/D2RLoader/PluginSDK), an x64 MSVC toolchain with Windows SDK, and C++20. Keep generated output outside the source tree:
 
 ```powershell
-./tools/build.ps1 -BuildDirectory "../build-charge-replenishment" -SdkDirectory "<PluginSDK>/SDK-0.4.0" -VsDevCmd "<Visual Studio>/Common7/Tools/VsDevCmd.bat"
+./tools/build.ps1 -BuildDirectory "../build-charge-replenishment" -SdkDirectory "<PluginSDK>/SDK-0.5.0" -VsDevCmd "<Visual Studio>/Common7/Tools/VsDevCmd.bat"
 ```
 
-The direct build uses Release flags `/O2 /DNDEBUG /MT`, builds version resources, and runs the C++ tests, including the real first-run installer with embedded resources. CMake 3.29+ is also supported with `find_package(D2RLPlugin 0.4.0 EXACT)`; select Release and an external build directory. Enable `CHARGE_REPLENISHMENT_TESTS` for C++ tests.
+The direct build uses Release flags `/O2 /DNDEBUG /MT`, builds version resources, and runs the C++ tests, including the real first-run installer with embedded resources. CMake 3.29+ is also supported with `find_package(D2RLPlugin 0.5.0 EXACT)`; select Release and an external build directory. Enable `CHARGE_REPLENISHMENT_TESTS` for C++ tests.
 
 Automated coverage includes rate arithmetic, zero-charge recovery, pauses, independent pools, caps, container/session changes, both item-inspection paths, legacy Item service layouts, native stat record validation, rejected writes, post-write verification, first-run ID allocation, reordered columns, localization preservation, missing-base-file handling, optional configuration mirrors, completion-token skipping, conflicts, repeat installation, and rollback. Cross-process checks verify the shared install lock during token creation and rollback; a competing installer test verifies waiting without writes and rechecking the token after acquisition. Public release packages include verified loader/Windows metadata and a SHA-256 checksum.
 
@@ -119,7 +119,7 @@ Release packages include the DLL, installation documentation, and applicable thi
 
 ## Testing update 1.0.1
 
-Reuses stat-read buffers within each inventory scan while retaining fresh reads, timing and write verification. Built with the documented SDK 0.4.0 / Plugin ABI 5 interface. Native hook targets and expected-byte witnesses are unchanged. In-game verification is pending.
+Reuses stat-read buffers within each inventory scan while retaining fresh reads, timing and write verification. Built with the documented SDK 0.5.0 / Plugin ABI 5 interface. Native hook targets and expected-byte witnesses are unchanged. In-game verification is pending.
 
 ## Optional redistribution credit
 

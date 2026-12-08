@@ -10,7 +10,7 @@
 | Inventory updated | 2026-12-08 |
 | Source revision | Release runtime/config SHA-256 6c0a743bdd1e007378b40c27789665b19b375ce6fedfe1200e4afa0d582285a4 |
 | D2R build(s) audited | 3.4.95032; single-player validation confirmed |
-| D2RLoader SDK / Plugin ABI | SDK 0.4.0, ABI 5 |
+| D2RLoader SDK / Plugin ABI | SDK 0.5.0, ABI 5 |
 | Audit status | Complete |
 
 ## Scope and method
@@ -43,7 +43,7 @@ First-run DLL setup and a second launch with replenishment still working were co
 
 2026-11-27 release packaging/documentation review: no hook-site changes; the published DLL is unchanged.
 
-2026-12-06 optimization refresh: Reuses stat-read buffers within each inventory scan while retaining fresh reads, timing and write verification. The interception-site table and native byte-contract sources were compared with the baseline and are unchanged. SDK 0.4.0 / ABI 5 retained by user decision. Live testing is pending.
+2026-12-06 optimization refresh: Reuses stat-read buffers within each inventory scan while retaining fresh reads, timing and write verification. The interception-site table and native byte-contract sources were compared with the baseline and are unchanged. SDK 0.5.0 / ABI 5 retained by user decision. Live testing is pending.
 
 ABI 5 migration (2026-12-06): source-owned hook sites and expected-byte witnesses are retained from this plugin's own baseline. Rebuilt for D2RLoader 1.4.0-beta. Existing audit limitations remain; in-game verification is pending.
 

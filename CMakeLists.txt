@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.29)
 project(ChargeReplenishment VERSION 1.0.2 LANGUAGES CXX RC)
-find_package(D2RLPlugin 0.4.0 EXACT CONFIG REQUIRED)
+find_package(D2RLPlugin 0.5.0 EXACT CONFIG REQUIRED)
 add_library(charge-replenishment SHARED src/plugin.cpp src/native.cpp src/setup.cpp src/plugin.rc)
 set_source_files_properties(src/plugin.rc PROPERTIES COMPILE_DEFINITIONS
     "CHARGE_REPLENISHMENT_CONFIG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/charge-replenishment.toml\";CR_TRANSLATIONS_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/data/localization.json\";CR_RESERVED_IDS_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/data/vanilla-string-ids.json\"")
