@@ -60,3 +60,11 @@ Use the official D2RLoader PluginSDK 0.4.0, an x64 MSVC toolchain with Windows S
 The script selects optimized Release flags `/O2 /DNDEBUG /MT`, builds resources, and runs the C++ tests. CMake 3.29+ is also supported; select Release and enable `REPAIR_CHARGE_REPLENISHMENT_TESTS` for tests. No generated data headers or external runtime dependencies are needed.
 
 See `HOOK_INVENTORY.md` and `NATIVE_CONTRACT.md` for the audited native boundaries.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Optional redistribution credit
+
+If you redistribute this plugin or a modified version, credit to **MadMike** in your README or release description is appreciated. This credit is optional under the MIT License and is not an additional license condition. MIT's copyright and license notice requirements still apply.
